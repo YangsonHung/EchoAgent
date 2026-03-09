@@ -7,6 +7,12 @@ from forvix.modules.tasks.queue import get_celery_broker_url
 
 def create_celery_app() -> Celery:
     settings = get_settings()
+
+    if settings.task.sync_interval_seconds > 0:
+        sync_schedule = settings.task.sync_interval_seconds
+    else:
+        sync_schedule = crontab(minute=settings.task.heartbeat_minute)
+
     celery = Celery(
         "forvix",
         broker=get_celery_broker_url(),
@@ -27,7 +33,7 @@ def create_celery_app() -> Celery:
         beat_schedule={
             "forvix-sync-active-connections": {
                 "task": "forvix.tasks.sync_active_connections",
-                "schedule": crontab(minute=settings.task.heartbeat_minute),
+                "schedule": sync_schedule,
             }
         },
     )

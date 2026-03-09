@@ -30,6 +30,7 @@ class TaskSettings(BaseModel):
     queue_name: str = "forvix:queue"
     eager: bool = False
     heartbeat_minute: str = "*/5"
+    sync_interval_seconds: float = 0
 
 
 class LLMSettings(BaseModel):

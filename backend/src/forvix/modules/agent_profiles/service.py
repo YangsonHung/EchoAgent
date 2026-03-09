@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from uuid import uuid4
+
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from forvix.core.config import get_settings
 from forvix.db.models.llm_config import LLMConfig
+from forvix.db.models.platform_connection import PlatformConnection
 from forvix.db.models.user import User
 from forvix.modules.agent_profiles.repository import AgentProfileRepository
 from forvix.modules.agent_profiles.schemas import AgentProfileRead, AgentProfileUpdate
@@ -36,7 +39,32 @@ class AgentProfileService:
                 "default_model_key": payload.default_model_key,
             },
         )
+        await self._ensure_platform_connection(user.id, payload.active_platform)
         return AgentProfileRead.model_validate(profile)
+
+    async def _ensure_platform_connection(self, user_id, platform: str) -> None:
+        """Auto-create a mock PlatformConnection for dev/demo when none exists."""
+        result = await self.session.execute(
+            select(PlatformConnection).where(
+                PlatformConnection.user_id == user_id,
+                PlatformConnection.platform == platform,
+                PlatformConnection.is_active.is_(True),
+            )
+        )
+        if result.scalar_one_or_none() is not None:
+            return
+        connection = PlatformConnection(
+            id=uuid4(),
+            user_id=user_id,
+            platform=platform,
+            rpc_base_url="http://mock-platform.local",
+            rpc_auth_type="bearer",
+            rpc_auth_secret_ref="mock-secret",
+            sync_mode="incremental",
+            is_active=True,
+        )
+        self.session.add(connection)
+        await self.session.commit()
 
     async def _validate_model_key(self, model_key: str) -> None:
         if model_key == self.settings.llm.default_model_key:

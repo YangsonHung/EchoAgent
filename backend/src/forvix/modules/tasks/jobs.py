@@ -48,6 +48,9 @@ def generate_reply_for_job(reply_job_id: str) -> str:
         reply_job_id=reply_job_id,
         status=reply_job.status,
     )
+    if reply_job.status == "sending":
+        send_reply_for_job.delay(reply_job_id)
+        logger.info("dispatched_send_reply", reply_job_id=reply_job_id)
     return reply_job.status
 
 

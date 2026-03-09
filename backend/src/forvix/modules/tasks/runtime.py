@@ -110,6 +110,11 @@ class AutomatedReplyRuntime:
         self.session.add(reply_job)
         await self.session.commit()
         await self.session.refresh(reply_job)
+
+        from forvix.modules.tasks.jobs import generate_reply_for_job
+
+        generate_reply_for_job.delay(str(reply_job.id))
+        logger.info("dispatched_generate_reply", reply_job_id=str(reply_job.id))
         return reply_job
 
     async def generate_reply(self, reply_job_id: UUID) -> ReplyJob:
