@@ -23,17 +23,18 @@ Forvix is a production-grade FastAPI starter repository for teams that want a re
 ## 🚀 Quick Start
 
 1. Copy the environment file.
-2. Start PostgreSQL and Redis.
-3. Install dependencies.
-4. Run migrations.
-5. Start the API.
-6. Start the Celery worker and beat scheduler in separate terminals.
+2. Check whether local PostgreSQL / Redis ports are already occupied.
+3. Start PostgreSQL and Redis, or reuse your existing local services.
+4. Install dependencies.
+5. Run migrations.
+6. Start the API.
+7. Start the Celery worker and beat scheduler in separate terminals.
 
 ```bash
 cp .env.example .env
-docker compose up -d
 uv sync --dev
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+docker compose up -d
 uv run alembic upgrade head
 uv run uvicorn forvix.main:create_app --factory --reload
 uv run celery -A forvix.modules.tasks.worker.celery_app worker -l info
@@ -41,6 +42,24 @@ uv run celery -A forvix.modules.tasks.worker.celery_app beat -l info
 ```
 
 Open `http://127.0.0.1:8000/docs`.
+Readiness check: `http://127.0.0.1:8000/api/v1/health/ready`.
+
+### Local Infra Notes
+
+Before `docker compose up -d`, check whether ports `5432` and `6379` are already in use:
+
+```bash
+lsof -nP -iTCP:5432 -sTCP:LISTEN || true
+lsof -nP -iTCP:6379 -sTCP:LISTEN || true
+```
+
+If one of those ports is occupied, you have two valid options:
+
+- stop the local PostgreSQL / Redis instance and keep using the default `.env.example`
+- keep your local services and update `.env` so `DATABASE__URL` and `REDIS__URL` point to them
+
+If you reuse a local PostgreSQL instance, make sure the target database already exists
+and the user in `DATABASE__URL` has permissions to run Alembic migrations.
 
 ### EchoAgent Runtime Services
 

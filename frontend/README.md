@@ -5,6 +5,10 @@ EchoAgent workbench frontend built with React 19, TanStack Router/Query, Tailwin
 ## Quick Start
 
 ```bash
+cd ../backend
+uv sync --dev
+
+cd ../frontend
 pnpm install
 pnpm openapi:generate
 pnpm dev
@@ -12,16 +16,20 @@ pnpm dev
 
 Open `http://127.0.0.1:4319`.
 
+`pnpm openapi:generate` reads the local backend source tree and runs `uv` in
+`../backend` to export the FastAPI schema, so the backend Python dependencies
+must be installed at least once before the first frontend startup.
+
 ## Development Modes
 
 ### Against the real backend
 
 1. Start the backend API on `http://127.0.0.1:8000`.
-2. Regenerate the OpenAPI client from the backend schema.
-3. Run the frontend.
+2. Make sure `../backend` already ran `uv sync --dev`.
+3. Regenerate the OpenAPI client from the backend schema.
+4. Run the frontend.
 
 ```bash
-pnpm openapi:export
 pnpm openapi:generate
 pnpm dev
 ```
