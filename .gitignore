@@ -1,0 +1,62 @@
+# macOS
+.DS_Store
+
+# Editor / IDE
+.idea/
+.vscode/
+.codex/
+
+# Root caches
+.cache/
+.tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+
+# Node.js
+node_modules/
+dist/
+dist-pages/
+coverage/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.local
+frontend/.env
+frontend/.env.local
+
+# Backend artifacts
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.coverage
+backend/htmlcov/
+
+# Frontend artifacts
+frontend/.openapi/
+frontend/playwright-report/
+frontend/test-results/
+frontend/coverage/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-pages/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*

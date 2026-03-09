@@ -1,0 +1,31 @@
+## ADDED Requirements
+
+### Requirement: Users can register with email credentials
+The system SHALL allow a visitor to create an account using a unique email address, a password that satisfies the configured complexity rules, and an optional display name.
+
+#### Scenario: Successful registration
+- **WHEN** a visitor submits a valid email, a valid password, and an optional display name to the registration endpoint
+- **THEN** the system creates a user account, stores the password as a hash, and returns the created user profile without exposing the password hash
+
+#### Scenario: Duplicate email is rejected
+- **WHEN** a visitor submits a registration request with an email that already exists
+- **THEN** the system rejects the request with a validation error that explains the email is already in use
+
+#### Scenario: Invalid credentials are rejected at registration
+- **WHEN** a visitor submits an invalid email format or a password that does not satisfy the configured rules
+- **THEN** the system rejects the request and returns clear field-level validation errors
+
+### Requirement: Users can sign in and access their current profile
+The system SHALL allow a registered user to obtain a bearer token using the configured email login flow and SHALL expose the current authenticated user profile through a protected endpoint.
+
+#### Scenario: Successful login
+- **WHEN** a registered user submits the correct email and password to the JWT login endpoint
+- **THEN** the system returns a bearer access token that can be used on protected API requests
+
+#### Scenario: Invalid login is rejected
+- **WHEN** a registered user submits an incorrect password or an unknown email to the JWT login endpoint
+- **THEN** the system rejects the request and does not issue an access token
+
+#### Scenario: Authenticated user reads current profile
+- **WHEN** a signed-in user calls the current user endpoint with a valid bearer token
+- **THEN** the system returns the user's email, display name, and active account metadata
