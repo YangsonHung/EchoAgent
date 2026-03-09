@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ function RegisterPage() {
     password: '',
     fullName: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const registerMutation = useMutation({
@@ -94,18 +96,30 @@ function RegisterPage() {
         </label>
         <label className="block">
           <span className="text-sm font-medium text-foreground">密码</span>
-          <input
-            className="mt-2 w-full rounded-2xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
-            onChange={(event) => {
-              setFormValue((current) => ({
-                ...current,
-                password: event.target.value,
-              }));
-            }}
-            placeholder="至少 8 位，包含大小写字母和数字"
-            type="password"
-            value={formValue.password}
-          />
+          <div className="relative mt-2">
+            <input
+              className="w-full rounded-2xl border bg-background px-4 py-3 pr-14 text-sm outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
+              onChange={(event) => {
+                setFormValue((current) => ({
+                  ...current,
+                  password: event.target.value,
+                }));
+              }}
+              placeholder="至少 8 位，包含大小写字母和数字"
+              type={showPassword ? 'text' : 'password'}
+              value={formValue.password}
+            />
+            <button
+              aria-label={showPassword ? '隐藏密码' : '显示密码'}
+              className="absolute inset-y-0 right-3 my-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              onClick={() => {
+                setShowPassword((current) => !current);
+              }}
+              type="button"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
         </label>
         {errorMessage ? (
           <div className="rounded-2xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
