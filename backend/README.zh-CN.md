@@ -238,6 +238,8 @@ docs(readme): explain how to install hooks
 - `GET /api/v1/conversations/{conversation_id}/messages`
 - `POST /api/v1/conversations/{conversation_id}/messages`
 - `GET /api/v1/conversations/{conversation_id}/events`
+- `GET /api/v1/platforms/{platform}/webhook/debug-credentials`（需要 Bearer 鉴权，用于 webhook 调试引导）
+- `POST /api/v1/platforms/{platform}/simulate-incoming`（需要 Bearer 鉴权，仅 local/test 可用，内置 10 条模拟消息）
 - `POST /api/v1/platforms/{platform}/webhook`（需要 `X-Signature`、`X-Timestamp`、`X-Nonce`）
 
 ## 🗺 项目结构

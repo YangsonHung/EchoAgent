@@ -8,6 +8,7 @@ import {
   getReplyMode,
   listConversations,
   queryKeys,
+  simulateIncomingMessage,
   updateAgentSettings,
   type ReplyMode,
 } from '@/lib/api/sdk';
@@ -36,6 +37,7 @@ function AppLayout() {
   const queryClient = useQueryClient();
   const { isLoading, signOut, user } = useAuth();
   const [flashMessage, setFlashMessage] = useState<FlashMessage | null>(null);
+  const [simulateHint, setSimulateHint] = useState<string | null>(null);
   const conversationsQuery = useQuery({
     queryKey: queryKeys.conversations,
     queryFn: listConversations,
@@ -71,6 +73,31 @@ function AppLayout() {
 
       queryClient.setQueryData(queryKeys.agentSettings, settings);
       await queryClient.invalidateQueries({ queryKey: queryKeys.conversations });
+    },
+  });
+  const simulateIncomingMutation = useMutation({
+    mutationFn: async () => {
+      const settings = settingsQuery.data;
+      if (!settings) {
+        throw new Error('Agent 设置尚未加载完成');
+      }
+      return simulateIncomingMessage(settings.active_platform, selectedConversationId);
+    },
+    onSuccess: async (result) => {
+      setSimulateHint(
+        `已模拟第 ${result.used_message_index}/10 条消息，剩余 ${result.remaining_quota} 次。`
+      );
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.conversations }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.conversation(result.conversation_id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.messages(result.conversation_id) }),
+      ]);
+      if (selectedConversationId !== result.conversation_id) {
+        await navigate({
+          to: '/app/conversations/$conversationId',
+          params: { conversationId: result.conversation_id },
+        });
+      }
     },
   });
 
@@ -111,6 +138,10 @@ function AppLayout() {
   const selectedConversationId = location.pathname.startsWith('/app/conversations/')
     ? location.pathname.split('/').at(-1)
     : undefined;
+  const isPersonaConfigured = Boolean(settingsQuery.data?.persona_prompt?.trim());
+  const isSimulateSendDisabled = getReplyMode(
+    settingsQuery.data ?? { auto_reply_enabled: true }
+  ) === 'manual';
 
   if (isLoading || !user) {
     return (
@@ -126,14 +157,26 @@ function AppLayout() {
     <main className="min-h-screen px-3 py-3 sm:px-4 sm:py-4">
       <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[1560px] gap-3 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4">
         <ConversationSidebar
+          canSimulateSend={isPersonaConfigured}
           conversations={conversationsQuery.data ?? []}
           currentMode={getReplyMode(settingsQuery.data ?? { auto_reply_enabled: true })}
+          isSimulateSendDisabled={isSimulateSendDisabled}
+          isSimulatingSend={simulateIncomingMutation.isPending}
           isSwitchingMode={switchModeMutation.isPending}
+          onSimulateSend={async () => {
+            await simulateIncomingMutation.mutateAsync();
+          }}
           onSignOut={handleSignOut}
           onToggleMode={async (nextMode) => {
             await switchModeMutation.mutateAsync(nextMode);
           }}
           selectedConversationId={selectedConversationId}
+          simulateError={
+            simulateIncomingMutation.error
+              ? getApiErrorMessage(simulateIncomingMutation.error)
+              : null
+          }
+          simulateHint={simulateHint}
           user={user}
         />
         <section className="flex min-h-[64vh] flex-col overflow-hidden rounded-[1.3rem] border border-border/70 bg-card/82 backdrop-blur-sm">

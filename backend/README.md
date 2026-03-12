@@ -258,6 +258,8 @@ point to the Compose service names instead of `localhost`.
 - `GET /api/v1/conversations/{conversation_id}/messages`
 - `POST /api/v1/conversations/{conversation_id}/messages`
 - `GET /api/v1/conversations/{conversation_id}/events`
+- `GET /api/v1/platforms/{platform}/webhook/debug-credentials` (requires Bearer auth, debug bootstrap for webhook signing)
+- `POST /api/v1/platforms/{platform}/simulate-incoming` (requires Bearer auth, local/test only, built-in 10 simulation messages)
 - `POST /api/v1/platforms/{platform}/webhook` (requires `X-Signature`, `X-Timestamp`, `X-Nonce`)
 
 ## 🗺 Project Structure

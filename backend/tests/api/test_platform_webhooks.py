@@ -14,13 +14,178 @@ from forvix.db.models.reply_job import ReplyJob
 from forvix.db.models.user import User
 from forvix.modules.tasks import jobs
 from tests.helpers.auth import register_and_login
-from tests.helpers.factories import create_platform_connection
+from tests.helpers.factories import (
+    create_agent_profile,
+    create_conversation,
+    create_message,
+    create_platform_connection,
+)
 
 
 def _build_signature(secret: str, timestamp: str, nonce: str, body: bytes) -> str:
     payload = f"{timestamp}.{nonce}.".encode() + body
     digest = hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).hexdigest()
     return f"sha256={digest}"
+
+
+@pytest.mark.asyncio
+async def test_get_webhook_debug_credentials_returns_secret_and_connection_id(
+    client,
+    session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    token = await register_and_login(client, email="webhook-debug@example.com")
+    result = await session.execute(select(User).where(User.email == "webhook-debug@example.com"))
+    user = result.scalar_one()
+    connection = await create_platform_connection(
+        session,
+        user.id,
+        platform="wechat",
+        rpc_auth_secret_ref="WEBHOOK_SECRET_DEBUG",
+    )
+    monkeypatch.setenv("WEBHOOK_SECRET_DEBUG", "secret-debug")
+
+    response = await client.get(
+        "/api/v1/platforms/wechat/webhook/debug-credentials",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["platform"] == "wechat"
+    assert payload["connection_id"] == str(connection.id)
+    assert payload["secret_ref"] == "WEBHOOK_SECRET_DEBUG"
+    assert payload["secret"] == "secret-debug"
+    assert payload["webhook_url"].endswith("/api/v1/platforms/wechat/webhook")
+
+
+@pytest.mark.asyncio
+async def test_get_webhook_debug_credentials_requires_active_connection(
+    client,
+) -> None:
+    token = await register_and_login(client, email="webhook-missing-connection@example.com")
+
+    response = await client.get(
+        "/api/v1/platforms/wechat/webhook/debug-credentials",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "PLATFORM_CONNECTION_NOT_FOUND"
+
+
+@pytest.mark.asyncio
+async def test_simulate_incoming_message_creates_reply_job(
+    client,
+    session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    token = await register_and_login(client, email="simulate-success@example.com")
+    result = await session.execute(select(User).where(User.email == "simulate-success@example.com"))
+    user = result.scalar_one()
+    await create_platform_connection(
+        session,
+        user.id,
+        platform="wechat",
+        rpc_auth_secret_ref="WEBHOOK_SECRET_SIMULATE_OK",
+    )
+    await create_agent_profile(
+        session,
+        user.id,
+        persona_prompt="你是一个专业销售顾问。",
+        auto_reply_enabled=True,
+    )
+    monkeypatch.setattr(jobs.generate_reply_for_job, "delay", lambda *_args, **_kwargs: None)
+
+    response = await client.post(
+        "/api/v1/platforms/wechat/simulate-incoming",
+        json={},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["used_message_index"] == 1
+    assert payload["remaining_quota"] == 9
+    assert payload["reply_job_id"] is not None
+
+    message_count = await session.scalar(select(func.count()).select_from(Message))
+    reply_job_count = await session.scalar(select(func.count()).select_from(ReplyJob))
+    assert message_count == 1
+    assert reply_job_count == 1
+
+
+@pytest.mark.asyncio
+async def test_simulate_incoming_message_requires_persona(
+    client,
+    session: AsyncSession,
+) -> None:
+    token = await register_and_login(client, email="simulate-no-persona@example.com")
+    result = await session.execute(
+        select(User).where(User.email == "simulate-no-persona@example.com")
+    )
+    user = result.scalar_one()
+    await create_platform_connection(
+        session,
+        user.id,
+        platform="wechat",
+        rpc_auth_secret_ref="WEBHOOK_SECRET_SIMULATE_PERSONA",
+    )
+
+    response = await client.post(
+        "/api/v1/platforms/wechat/simulate-incoming",
+        json={},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "SIMULATE_PERSONA_REQUIRED"
+
+
+@pytest.mark.asyncio
+async def test_simulate_incoming_message_limit_reached(
+    client,
+    session: AsyncSession,
+) -> None:
+    token = await register_and_login(client, email="simulate-limit@example.com")
+    result = await session.execute(select(User).where(User.email == "simulate-limit@example.com"))
+    user = result.scalar_one()
+    await create_platform_connection(
+        session,
+        user.id,
+        platform="wechat",
+        rpc_auth_secret_ref="WEBHOOK_SECRET_SIMULATE_LIMIT",
+    )
+    await create_agent_profile(
+        session,
+        user.id,
+        persona_prompt="你是一个客服助手。",
+        auto_reply_enabled=True,
+    )
+    conversation = await create_conversation(
+        session,
+        user.id,
+        platform="wechat",
+        remote_conversation_id="simulate-seeded-conversation",
+    )
+    for index in range(1, 11):
+        await create_message(
+            session,
+            conversation.id,
+            sender_type="platform_user",
+            role="user",
+            remote_message_id=f"simulate-incoming:{index}",
+            content=f"seed-{index}",
+        )
+
+    response = await client.post(
+        "/api/v1/platforms/wechat/simulate-incoming",
+        json={},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "SIMULATE_LIMIT_REACHED"
 
 
 @pytest.mark.asyncio

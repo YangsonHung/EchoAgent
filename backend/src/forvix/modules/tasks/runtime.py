@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from hashlib import sha256
 from typing import Any
@@ -199,7 +200,7 @@ class AutomatedReplyRuntime:
                             status="generating",
                         ),
                     )
-            reply_text = "".join(content_parts).strip()
+            reply_text = self._normalize_reply_text("".join(content_parts))
             reply_job.response_text = reply_text
             reply_job.status = "sending"
             await self._store_generated_reply(reply_job, reply_text)
@@ -455,3 +456,23 @@ class AutomatedReplyRuntime:
     @staticmethod
     def _serialize_prompt(messages: list[Any]) -> str:
         return "\n".join(f"{message.role}: {message.content}" for message in messages)
+
+    @staticmethod
+    def _normalize_reply_text(raw_text: str) -> str:
+        text = raw_text.strip()
+        if not text:
+            return ""
+
+        text = re.sub(
+            r"```(?:[^\n]*\n)?([\s\S]*?)```",
+            lambda match: match.group(1).strip(),
+            text,
+        )
+        text = re.sub(r"`([^`]+)`", r"\1", text)
+        text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+        text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text, flags=re.MULTILINE)
+        text = re.sub(r"^\s*[-*+]\s+", "", text, flags=re.MULTILINE)
+        text = re.sub(r"^\s*\d+\.\s+", "", text, flags=re.MULTILINE)
+        text = re.sub(r"(\*\*|__|\*|_|~~)", "", text)
+        text = re.sub(r"\n{3,}", "\n\n", text)
+        return text.strip()

@@ -18,6 +18,7 @@ def build_system_prompt(profile: AgentProfile, platform: str) -> str:
         f"Platform: {platform}\n"
         f"Persona: {persona}\n"
         f"Style: {style}\n"
+        "Output plain text only. Do not use Markdown formatting.\n"
         "Reply in a way that continues the conversation naturally "
         "and avoids exposing internal logic."
     )

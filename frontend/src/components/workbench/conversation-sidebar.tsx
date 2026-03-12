@@ -7,17 +7,29 @@ type ConversationSidebarProps = {
   conversations: ConversationRead[];
   currentMode: ReplyMode;
   isSwitchingMode?: boolean;
+  canSimulateSend?: boolean;
+  isSimulateSendDisabled?: boolean;
+  isSimulatingSend?: boolean;
+  simulateError?: string | null;
+  simulateHint?: string | null;
   selectedConversationId?: string;
   user: UserRead | null;
   onSignOut: () => Promise<void> | void;
+  onSimulateSend: () => Promise<void> | void;
   onToggleMode: (nextMode: ReplyMode) => Promise<void> | void;
 };
 
 export function ConversationSidebar({
+  canSimulateSend = false,
   conversations,
   currentMode,
+  isSimulateSendDisabled = false,
+  isSimulatingSend = false,
   isSwitchingMode = false,
+  onSimulateSend,
   onSignOut,
+  simulateError,
+  simulateHint,
   onToggleMode,
   selectedConversationId,
   user,
@@ -85,6 +97,38 @@ export function ConversationSidebar({
             : '人工模式下你可在会话面板手动发送回复。'}
         </p>
       </div>
+
+      {canSimulateSend ? (
+        <div className="mt-3 rounded-2xl border border-border/80 bg-background/65 p-3">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            调试工具
+          </div>
+          <Button
+            className="mt-3 w-full"
+            disabled={isSimulatingSend || isSimulateSendDisabled}
+            onClick={() => {
+              void onSimulateSend();
+            }}
+            size="sm"
+            variant="outline"
+          >
+            {isSimulatingSend ? '模拟发送中...' : '模拟发送'}
+          </Button>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            每次点击都会模拟一条“对方来消息”，并触发自动回复流程（最多 10 次）。
+          </p>
+          {simulateHint ? (
+            <div className="mt-2 rounded-lg border border-primary/35 bg-primary/10 px-3 py-2 text-xs text-foreground">
+              {simulateHint}
+            </div>
+          ) : null}
+          {simulateError ? (
+            <div className="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {simulateError}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-border/80 bg-background/55 p-3">
         <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">

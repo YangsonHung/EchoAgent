@@ -6,6 +6,7 @@ import type {
   ConversationRead,
   ManualMessageCreate,
   MessageRead,
+  SimulateIncomingResponse,
   UserCreate,
   UserRead,
 } from './generated/models';
@@ -16,6 +17,7 @@ import {
   listConversationMessagesApiV1ConversationsConversationIdMessagesGet,
   listConversationsApiV1ConversationsGet,
 } from './generated/endpoints/conversations/conversations';
+import { simulateIncomingMessageApiV1PlatformsPlatformSimulateIncomingPost } from './generated/endpoints/platforms/platforms';
 import {
   getAgentSettingsApiV1SettingsAgentGet,
   updateAgentSettingsApiV1SettingsAgentPatch,
@@ -130,4 +132,17 @@ export async function createManualMessage(conversationId: string, payload: Manua
     payload
   );
   return response.data satisfies MessageRead;
+}
+
+export async function simulateIncomingMessage(
+  platform: string,
+  conversationId?: string
+) {
+  const response = await simulateIncomingMessageApiV1PlatformsPlatformSimulateIncomingPost(
+    platform,
+    {
+      conversation_id: conversationId ?? null,
+    }
+  );
+  return response.data satisfies SimulateIncomingResponse;
 }

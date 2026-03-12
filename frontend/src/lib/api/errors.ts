@@ -7,6 +7,9 @@ const errorCodeMessages: Record<string, string> = {
   AUTO_REPLY_ENABLED: '请先关闭自动回复，再发送人工消息。',
   INVALID_MODEL_KEY: '模型标识无效，请输入已配置的模型 key。',
   PLATFORM_CONNECTION_REQUIRED: '当前平台尚未配置可用连接。',
+  SIMULATE_PERSONA_REQUIRED: '请先在 Agent 设置中填写人设，再使用模拟发送。',
+  SIMULATION_AUTO_REPLY_REQUIRED: '请先切换到自动回复模式，再使用模拟发送。',
+  SIMULATE_LIMIT_REACHED: '模拟消息已达到上限（10 条）。',
 };
 
 type ErrorDetail =
