@@ -154,8 +154,8 @@ function AppLayout() {
   }
 
   return (
-    <main className="min-h-screen px-3 py-3 sm:px-4 sm:py-4">
-      <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[1560px] gap-3 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4">
+    <main className="h-[100dvh] overflow-hidden px-3 py-3 sm:px-4 sm:py-4">
+      <div className="mx-auto grid h-full min-h-0 max-w-[1560px] gap-3 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4">
         <ConversationSidebar
           canSimulateSend={isPersonaConfigured}
           conversations={conversationsQuery.data ?? []}
@@ -179,7 +179,7 @@ function AppLayout() {
           simulateHint={simulateHint}
           user={user}
         />
-        <section className="flex min-h-[64vh] flex-col overflow-hidden rounded-[1.3rem] border border-border/70 bg-card/82 backdrop-blur-sm">
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-[1.3rem] border border-border/70 bg-card/82 backdrop-blur-sm">
           {flashMessage ? (
             <div className="mx-3 mt-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
               {flashMessage.text}
@@ -190,7 +190,7 @@ function AppLayout() {
               {getApiErrorMessage(switchModeMutation.error)}
             </div>
           ) : null}
-          <div className="flex-1 overflow-hidden p-3 sm:p-4">
+          <div className="flex-1 min-h-0 overflow-hidden p-3 sm:p-4">
             <Outlet />
           </div>
         </section>

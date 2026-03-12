@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ConversationPanel } from "@/components/workbench/conversation-panel";
 import type { ConversationRead, MessageRead } from "@/lib/api/generated/models";
@@ -92,5 +92,61 @@ describe("ConversationPanel", () => {
     expect(screen.getByText("系统正在等待第三方调用接口推送消息。")).toBeVisible();
     expect(screen.getByText(/当前模式：/)).toBeVisible();
     expect(screen.getByPlaceholderText("当前没有可回复的会话，正在等待首条消息...")).toBeDisabled();
+  });
+
+  it("auto scrolls to bottom when new messages arrive", async () => {
+    const { container, rerender } = render(
+      <ConversationPanel
+        conversation={conversation}
+        isComposerDisabled={false}
+        messages={messages}
+        onSubmitMessage={() => undefined}
+        streamDrafts={[]}
+        streamState="connected"
+      />
+    );
+
+    const messagesViewport = container.querySelector("div.overflow-y-auto");
+    expect(messagesViewport).not.toBeNull();
+    if (!messagesViewport) {
+      return;
+    }
+
+    Object.defineProperty(messagesViewport, "scrollHeight", {
+      configurable: true,
+      value: 900,
+    });
+    Object.defineProperty(messagesViewport, "scrollTop", {
+      configurable: true,
+      writable: true,
+      value: 100,
+    });
+
+    rerender(
+      <ConversationPanel
+        conversation={conversation}
+        isComposerDisabled={false}
+        messages={[
+          ...messages,
+          {
+            id: "message-2",
+            conversation_id: "conversation-1",
+            content: "我们现在还有现货，今天可以发出。",
+            occurred_at: "2026-03-09T11:05:00.000Z",
+            remote_message_id: null,
+            role: "assistant",
+            sender_type: "agent",
+            status: "sent",
+          },
+        ]}
+        onSubmitMessage={() => undefined}
+        streamDrafts={[]}
+        streamState="connected"
+      />
+    );
+
+    await waitFor(() => {
+      expect(messagesViewport.scrollTop).toBe(900);
+    });
   });
 });

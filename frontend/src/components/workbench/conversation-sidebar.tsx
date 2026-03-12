@@ -37,7 +37,7 @@ export function ConversationSidebar({
   const displayName = user?.full_name || user?.email?.split('@')[0] || '工作台用户';
 
   return (
-    <aside className="flex h-full min-h-[64vh] flex-col overflow-hidden rounded-[1.2rem] border border-border/70 bg-card/88 p-3 backdrop-blur-sm">
+    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-[1.2rem] border border-border/70 bg-card/88 p-3 backdrop-blur-sm">
       <div className="rounded-2xl border border-border/80 bg-background/70 p-3">
         <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
           EchoAgent

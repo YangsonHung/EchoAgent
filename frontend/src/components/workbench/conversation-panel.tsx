@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ConversationRead, MessageRead } from '@/lib/api/generated/models';
 import type { StreamConnectionState, StreamDraft } from '@/lib/sse';
 import { Button } from '../ui/button';
@@ -32,6 +32,9 @@ export function ConversationPanel({
   streamState,
 }: ConversationPanelProps) {
   const [draft, setDraft] = useState('');
+  const messagesViewportRef = useRef<HTMLDivElement | null>(null);
+  const latestMessageId = messages.at(-1)?.id;
+  const latestStreamDraft = streamDrafts.at(-1);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,9 +48,26 @@ export function ConversationPanel({
     setDraft('');
   }
 
+  useEffect(() => {
+    const viewport = messagesViewportRef.current;
+    if (!viewport) {
+      return;
+    }
+
+    viewport.scrollTop = viewport.scrollHeight;
+  }, [
+    conversation?.id,
+    latestMessageId,
+    messages.length,
+    latestStreamDraft?.id,
+    latestStreamDraft?.status,
+    latestStreamDraft?.content,
+    streamDrafts.length,
+  ]);
+
   if (!conversation) {
     return (
-      <section className="flex h-full min-h-[72vh] flex-col overflow-hidden rounded-[1.2rem] border border-border/70 bg-card/88">
+      <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-[1.2rem] border border-border/70 bg-card/88">
         <header className="border-b border-border/70 px-5 py-4 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -67,7 +87,7 @@ export function ConversationPanel({
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">
           <div className="mx-auto flex max-w-3xl flex-col gap-3">
             <article className="max-w-[85%] rounded-3xl border border-border/80 bg-background/85 px-4 py-3 shadow-sm">
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
@@ -116,7 +136,7 @@ export function ConversationPanel({
   }
 
   return (
-    <section className="flex h-full min-h-[70vh] flex-col overflow-hidden rounded-[1.2rem] border border-border/70 bg-card/90">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-[1.2rem] border border-border/70 bg-card/90">
       <header className="border-b border-border/70 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -133,7 +153,7 @@ export function ConversationPanel({
         </div>
       </header>
 
-      <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6" ref={messagesViewportRef}>
         {messages.map((message) => (
           <article
             className={`max-w-[82%] rounded-3xl px-4 py-3 shadow-sm ${
