@@ -50,7 +50,7 @@ uv run celery -A forvix.modules.tasks.worker.celery_app beat -l info
 - `postgres`：持久化用户、设置、会话、消息、回复任务和模型配置
 - `redis`：同时承担 Celery broker/result backend 与工作台流事件 pub/sub
 
-如果你要在本地真正跑自动回复，需要补上 `LLM__DEFAULT_API_KEY_REF` 指向的模型密钥。当前示例默认使用 `OPENAI_API_KEY`。
+如果你要在本地真正跑自动回复，需要补上 `LLM__DEFAULT_API_KEY_REF` 指向的模型密钥。当前示例默认使用 `DEEPSEEK_API_KEY`，默认模型是 `deepseek-reasoner`。
 
 ## 🐳 使用 Docker Compose 部署整套服务
 
@@ -209,10 +209,10 @@ docs(readme): explain how to install hooks
 | `TASK__HEARTBEAT_MINUTE` | `sync_active_connections` 的 Beat cron 分钟表达式 |
 | `LLM__DEFAULT_MODEL_KEY` | 自动回复默认使用的内部模型 key |
 | `LLM__DEFAULT_PROVIDER` | 默认 LiteLLM provider 名称 |
-| `LLM__DEFAULT_MODEL_NAME` | 数据库没有覆盖配置时使用的 provider 模型名 |
+| `LLM__DEFAULT_MODEL_NAME` | 数据库没有覆盖配置时使用的 provider 模型名，默认是 `deepseek-reasoner` |
 | `LLM__DEFAULT_API_KEY_REF` | 存放模型密钥的环境变量名 |
-| `OPENAI_API_KEY` | 默认由 `LLM__DEFAULT_API_KEY_REF` 引用的示例模型密钥 |
-| `LLM__DEFAULT_API_BASE` | 可选的 provider 自定义 base URL |
+| `DEEPSEEK_API_KEY` | 默认由 `LLM__DEFAULT_API_KEY_REF` 引用的示例模型密钥 |
+| `LLM__DEFAULT_API_BASE` | 可选的 provider 自定义 base URL。DeepSeek 示例使用 `https://api.deepseek.com` |
 | `LLM__REQUEST_TIMEOUT_SECONDS` | 回复生成请求超时时间 |
 | `RPC__SYNC_INTERVAL_SECONDS` | worker / mock 使用的增量同步周期 |
 | `RPC__REQUEST_TIMEOUT_SECONDS` | 平台 RPC 请求超时时间 |
@@ -238,6 +238,7 @@ docs(readme): explain how to install hooks
 - `GET /api/v1/conversations/{conversation_id}/messages`
 - `POST /api/v1/conversations/{conversation_id}/messages`
 - `GET /api/v1/conversations/{conversation_id}/events`
+- `POST /api/v1/platforms/{platform}/webhook`（需要 `X-Signature`、`X-Timestamp`、`X-Nonce`）
 
 ## 🗺 项目结构
 

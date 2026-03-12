@@ -5,6 +5,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from forvix.db.models.platform_connection import PlatformConnection
 from forvix.db.models.user import User
 from tests.helpers.auth import register_and_login
 from tests.helpers.factories import create_llm_config
@@ -112,3 +113,13 @@ async def test_patch_agent_settings_creates_profile_record(
     assert profile_response.json()["id"] is not None
     assert profile_response.json()["persona_prompt"] == "Persona"
     assert user.email == "profile@example.com"
+
+    connection_result = await session.execute(
+        select(PlatformConnection).where(
+            PlatformConnection.user_id == user.id,
+            PlatformConnection.platform == "wechat",
+            PlatformConnection.is_active.is_(True),
+        )
+    )
+    connection = connection_result.scalar_one()
+    assert connection.rpc_auth_secret_ref == "WECHAT_WEBHOOK_SECRET"

@@ -69,7 +69,7 @@ and the user in `DATABASE__URL` has permissions to run Alembic migrations.
 - `postgres`: stores the durable business state for users, settings, conversations, messages, reply jobs, and model configs
 - `redis`: backs Celery and the pub/sub stream used by the workbench SSE endpoint
 
-To run automated replies locally, set the provider secret referenced by `LLM__DEFAULT_API_KEY_REF`. The default examples use `OPENAI_API_KEY`.
+To run automated replies locally, set the provider secret referenced by `LLM__DEFAULT_API_KEY_REF`. The default examples use `DEEPSEEK_API_KEY` and `deepseek-reasoner`.
 
 ## 🐳 Deploy Everything With Docker Compose
 
@@ -229,10 +229,10 @@ docs(readme): explain how to install hooks
 | `TASK__HEARTBEAT_MINUTE` | Minute field for the `sync_active_connections` Beat schedule |
 | `LLM__DEFAULT_MODEL_KEY` | Internal model key used for automated replies |
 | `LLM__DEFAULT_PROVIDER` | Default LiteLLM provider name |
-| `LLM__DEFAULT_MODEL_NAME` | Provider model name used when no DB override exists |
+| `LLM__DEFAULT_MODEL_NAME` | Provider model name used when no DB override exists, defaulting to `deepseek-reasoner` |
 | `LLM__DEFAULT_API_KEY_REF` | Environment variable name that stores the provider secret |
-| `OPENAI_API_KEY` | Example provider secret referenced by `LLM__DEFAULT_API_KEY_REF` |
-| `LLM__DEFAULT_API_BASE` | Optional custom provider base URL |
+| `DEEPSEEK_API_KEY` | Example provider secret referenced by `LLM__DEFAULT_API_KEY_REF` |
+| `LLM__DEFAULT_API_BASE` | Optional custom provider base URL. DeepSeek examples use `https://api.deepseek.com` |
 | `LLM__REQUEST_TIMEOUT_SECONDS` | Timeout for reply generation requests |
 | `RPC__SYNC_INTERVAL_SECONDS` | Incremental sync cadence used by workers and mocks |
 | `RPC__REQUEST_TIMEOUT_SECONDS` | Timeout for platform RPC calls |
@@ -258,6 +258,7 @@ point to the Compose service names instead of `localhost`.
 - `GET /api/v1/conversations/{conversation_id}/messages`
 - `POST /api/v1/conversations/{conversation_id}/messages`
 - `GET /api/v1/conversations/{conversation_id}/events`
+- `POST /api/v1/platforms/{platform}/webhook` (requires `X-Signature`, `X-Timestamp`, `X-Nonce`)
 
 ## 🗺 Project Structure
 

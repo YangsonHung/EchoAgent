@@ -15,6 +15,11 @@ class Message(Base):
     __table_args__ = (
         UniqueConstraint(
             "conversation_id",
+            "remote_message_id",
+            name="uq_messages_conversation_remote_message_id",
+        ),
+        UniqueConstraint(
+            "conversation_id",
             "message_fingerprint",
             name="uq_messages_conversation_fingerprint",
         ),

@@ -198,7 +198,7 @@ export function useConversationStream(conversationId: string | undefined, enable
         reconnectTimer.current = null;
       }
     };
-  }, [conversationId, enabled, handleEvent, invalidateConversation]);
+  }, [conversationId, enabled]);
 
   return {
     connectionState,

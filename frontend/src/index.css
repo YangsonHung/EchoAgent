@@ -4,54 +4,62 @@
 
 @layer base {
   :root {
-    --background: 42 33% 96%;
-    --foreground: 214 30% 13%;
+    --background: 220 28% 97%;
+    --foreground: 220 24% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 214 30% 13%;
+    --card-foreground: 220 24% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 214 30% 13%;
-    --primary: 18 89% 54%;
-    --primary-foreground: 24 60% 98%;
-    --secondary: 155 29% 91%;
-    --secondary-foreground: 156 28% 24%;
-    --muted: 30 18% 92%;
-    --muted-foreground: 212 14% 40%;
-    --accent: 200 48% 92%;
-    --accent-foreground: 200 31% 24%;
-    --destructive: 0 84.2% 60.2%;
+    --popover-foreground: 220 24% 12%;
+    --primary: 159 61% 33%;
+    --primary-foreground: 155 60% 98%;
+    --secondary: 216 31% 94%;
+    --secondary-foreground: 220 22% 26%;
+    --muted: 216 28% 93%;
+    --muted-foreground: 220 11% 45%;
+    --accent: 157 27% 90%;
+    --accent-foreground: 160 27% 24%;
+    --destructive: 0 72% 52%;
     --destructive-foreground: 210 40% 98%;
-    --border: 30 16% 84%;
-    --input: 30 16% 84%;
-    --ring: 18 89% 54%;
-    --radius: 0.75rem;
+    --border: 214 22% 86%;
+    --input: 214 22% 86%;
+    --ring: 159 61% 33%;
+    --radius: 0.9rem;
+    --font-sans: 'Avenir Next', 'PingFang SC', 'Noto Sans SC', 'Segoe UI', sans-serif;
+    --font-display: 'DIN Alternate', 'Avenir Next Demi Bold', 'PingFang SC', sans-serif;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 223 24% 10%;
+    --foreground: 210 28% 94%;
+    --card: 223 22% 14%;
+    --card-foreground: 210 28% 94%;
+    --popover: 223 22% 14%;
+    --popover-foreground: 210 28% 94%;
+    --primary: 157 48% 52%;
+    --primary-foreground: 163 42% 12%;
+    --secondary: 220 21% 19%;
+    --secondary-foreground: 214 24% 88%;
+    --muted: 220 19% 18%;
+    --muted-foreground: 217 13% 68%;
+    --accent: 159 20% 20%;
+    --accent-foreground: 157 34% 83%;
+    --destructive: 0 70% 45%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
+    --border: 219 18% 26%;
+    --input: 219 18% 26%;
+    --ring: 157 48% 52%;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
   }
 
   html {
@@ -61,14 +69,45 @@
   body {
     @apply bg-background text-foreground antialiased;
     min-height: 100vh;
-    font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+    position: relative;
+    font-family: var(--font-sans);
     background-image:
-      radial-gradient(circle at top left, rgba(245, 123, 70, 0.12), transparent 32%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.55));
+      radial-gradient(circle at 8% -6%, rgba(66, 143, 118, 0.16), transparent 40%),
+      radial-gradient(circle at 110% 16%, rgba(143, 172, 209, 0.18), transparent 42%),
+      linear-gradient(180deg, rgba(250, 252, 255, 0.9), rgba(241, 245, 251, 0.85));
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(circle at 8% -4%, rgba(37, 145, 115, 0.24), transparent 42%),
+      radial-gradient(circle at 100% 0%, rgba(72, 92, 168, 0.22), transparent 42%),
+      linear-gradient(180deg, rgba(15, 20, 33, 0.95), rgba(10, 14, 26, 0.95));
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.34;
+    background-image:
+      linear-gradient(
+        rgba(255, 255, 255, 0.04) 1px,
+        transparent 1px
+      ),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at center, black 35%, transparent 100%);
   }
 
   ::selection {
-    background: rgba(245, 123, 70, 0.18);
+    background: rgba(53, 161, 126, 0.35);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 }
 

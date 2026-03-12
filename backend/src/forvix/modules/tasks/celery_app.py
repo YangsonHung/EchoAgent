@@ -2,11 +2,13 @@ from celery import Celery
 from celery.schedules import crontab
 
 from forvix.core.config import get_settings
+from forvix.core.logging import configure_logging
 from forvix.modules.tasks.queue import get_celery_broker_url
 
 
 def create_celery_app() -> Celery:
     settings = get_settings()
+    configure_logging(settings)
 
     if settings.task.sync_interval_seconds > 0:
         sync_schedule = settings.task.sync_interval_seconds

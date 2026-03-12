@@ -35,10 +35,10 @@ class TaskSettings(BaseModel):
 
 class LLMSettings(BaseModel):
     default_model_key: str = "reply-primary"
-    default_provider: str = "openai"
-    default_model_name: str = "gpt-4o-mini"
-    default_api_key_ref: str = "OPENAI_API_KEY"
-    default_api_base: str | None = None
+    default_provider: str = "deepseek"
+    default_model_name: str = "deepseek-reasoner"
+    default_api_key_ref: str = "DEEPSEEK_API_KEY"
+    default_api_base: str | None = "https://api.deepseek.com"
     request_timeout_seconds: int = 60
 
 

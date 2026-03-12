@@ -164,10 +164,10 @@ uv run celery -A forvix.modules.tasks.worker.celery_app beat -l info
 如果你要真正调用模型，需要在 `backend/.env` 里补上：
 
 ```bash
-OPENAI_API_KEY=your-key
+DEEPSEEK_API_KEY=your-key
 ```
 
-默认配置里 `LLM__DEFAULT_API_KEY_REF=OPENAI_API_KEY`。
+默认配置里 `LLM__DEFAULT_API_KEY_REF=DEEPSEEK_API_KEY`，默认模型是 `deepseek-reasoner`。
 
 ### 本地启动排障
 
@@ -180,7 +180,7 @@ OPENAI_API_KEY=your-key
 - `uv run alembic upgrade head` 失败
   - 先检查 `DATABASE__URL` 指向的数据库是否存在、账号是否有权限
 - 登录和会话页面可用，但自动回复失败
-  - 通常是 `OPENAI_API_KEY` 或其他模型 key 未配置
+  - 通常是 `DEEPSEEK_API_KEY` 或其他模型 key 未配置
 
 ## 后端业务代码目录说明
 
@@ -329,6 +329,32 @@ uv run pytest -q
 - 前端用 `pnpm build` 产出静态资源
 - Nginx 或 Caddy 对外提供 HTTPS，并把 `/api` 反向代理到后端
 
+### 一键部署脚本
+
+仓库根目录提供了 `deploy.sh`，默认会执行：
+
+1. 后端：`docker compose -f backend/docker-compose.prod.yml up -d --build`
+2. 前端：写入 `frontend/.env.production.local` 后执行 `pnpm install && pnpm build`
+3. 发布静态资源到 `/var/www/echoagent/frontend/dist`
+4. 生成/更新 Nginx 配置并重载（默认 `/etc/nginx/conf.d/echoagent.conf`）
+
+最常用执行方式：
+
+```bash
+cd /path/to/EchoAgent
+PUBLIC_HOST=your.domain.com SITE_SCHEME=https ./deploy.sh
+```
+
+常用可选变量：
+
+- `SERVER_NAME`：Nginx `server_name`，默认等于 `PUBLIC_HOST`
+- `VITE_API_BASE_URL`：前端请求后端的基地址，默认 `${SITE_SCHEME}://${PUBLIC_HOST}`
+- `FRONTEND_WEB_ROOT`：前端发布目录，默认 `/var/www/echoagent/frontend/dist`
+- `NGINX_SITE_CONF`：Nginx 配置文件路径，默认 `/etc/nginx/conf.d/echoagent.conf`
+- `SKIP_NGINX=1`：跳过 Nginx 配置写入与重载（只构建并发布前后端）
+
+脚本还会在 `backend/.env.docker` 中检测 `AUTH__SECRET`，如果为空或仍是默认值，会自动生成随机密钥并写回文件。
+
 ### 后端部署
 
 ```bash
@@ -339,7 +365,7 @@ cp .env.docker.example .env.docker
 至少检查这些生产变量：
 
 - `AUTH__SECRET`
-- `OPENAI_API_KEY`
+- `DEEPSEEK_API_KEY`
 - `APP__ENV`
 - `APP__DEBUG`
 - `DATABASE__URL`

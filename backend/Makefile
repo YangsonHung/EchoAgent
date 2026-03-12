@@ -9,7 +9,7 @@ install-hooks:
 	uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 
 dev:
-	uv run uvicorn forvix.main:create_app --reload --factory
+	uv run uvicorn forvix.main:create_app --reload --factory --port 9000
 
 run:
 	uv run uvicorn forvix.main:create_app --factory

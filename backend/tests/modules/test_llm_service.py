@@ -15,8 +15,8 @@ async def test_resolve_uses_default_settings(session: AsyncSession) -> None:
     resolved = await resolver.resolve("reply-primary")
 
     assert resolved.model_key == "reply-primary"
-    assert resolved.provider == "openai"
-    assert resolved.model_name == "gpt-4o-mini"
+    assert resolved.provider == "deepseek"
+    assert resolved.model_name == "deepseek-reasoner"
 
 
 @pytest.mark.asyncio

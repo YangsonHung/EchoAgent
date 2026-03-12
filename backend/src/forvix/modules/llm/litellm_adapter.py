@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from typing import Any, cast
 
+import structlog
 from litellm import acompletion
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,6 +18,8 @@ from forvix.modules.llm.schemas import (
 )
 from forvix.modules.llm.service import LLMConfigResolver
 
+logger = structlog.get_logger(__name__)
+
 
 class LiteLLMGateway:
     def __init__(self, session: AsyncSession) -> None:
@@ -29,6 +32,20 @@ class LiteLLMGateway:
 
     async def generate(self, request: GenerateReplyRequest) -> GenerateReplyResult:
         resolved = await self.resolve_model(request.model_key)
+        logger.info(
+            "llm_generate_started",
+            model_key=resolved.model_key,
+            provider=resolved.provider,
+            model=resolved.model_name,
+            api_base=resolved.api_base,
+        )
+        logger.debug(
+            "llm_generate_params",
+            request_model_key=request.model_key,
+            request_timeout_seconds=self.settings.llm.request_timeout_seconds,
+            override_temperature=request.temperature,
+            override_max_tokens=request.max_tokens,
+        )
         temperature = (
             request.temperature if request.temperature is not None else resolved.temperature
         )
@@ -56,6 +73,20 @@ class LiteLLMGateway:
 
     async def stream(self, request: GenerateReplyRequest) -> StreamReply:
         resolved = await self.resolve_model(request.model_key)
+        logger.info(
+            "llm_stream_started",
+            model_key=resolved.model_key,
+            provider=resolved.provider,
+            model=resolved.model_name,
+            api_base=resolved.api_base,
+        )
+        logger.debug(
+            "llm_stream_params",
+            request_model_key=request.model_key,
+            request_timeout_seconds=self.settings.llm.request_timeout_seconds,
+            override_temperature=request.temperature,
+            override_max_tokens=request.max_tokens,
+        )
         temperature = (
             request.temperature if request.temperature is not None else resolved.temperature
         )

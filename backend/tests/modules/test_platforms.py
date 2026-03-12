@@ -23,8 +23,7 @@ async def test_mock_adapter_lists_conversations(
     adapter = MockPlatformAdapter()
     conversations = await adapter.list_conversations(connection)
 
-    assert len(conversations) == 1
-    assert conversations[0].remote_conversation_id == "wechat-demo"
+    assert conversations == []
 
 
 @pytest.mark.asyncio
@@ -41,6 +40,6 @@ async def test_mock_adapter_fetch_and_send(
     fetch_result = await adapter.fetch_messages(connection, "conv-1", "incremental", None)
     send_result = await adapter.send_reply(connection, "conv-1", "hello", "dedupe-key")
 
-    assert fetch_result.next_cursor == "xiaohongshu:conv-1:0"
+    assert fetch_result.next_cursor == "xiaohongshu:conv-1:1"
     assert send_result.status == "sent"
     assert send_result.remote_message_id is not None

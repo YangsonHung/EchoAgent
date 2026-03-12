@@ -28,7 +28,22 @@ from forvix.main import create_app
 
 
 class DummyRedis:
+    def __init__(self) -> None:
+        self._values: dict[str, str] = {}
+
     async def ping(self) -> bool:
+        return True
+
+    async def set(
+        self,
+        key: str,
+        value: str,
+        ex: int | None = None,
+        nx: bool = False,
+    ) -> bool:
+        if nx and key in self._values:
+            return False
+        self._values[key] = value
         return True
 
     async def aclose(self) -> None:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from hashlib import sha256
 from typing import Any
 from uuid import UUID, uuid4
@@ -77,6 +78,43 @@ class AutomatedReplyRuntime:
 
         await self.session.commit()
         return created_messages
+
+    async def ingest_webhook_message(
+        self,
+        *,
+        connection: PlatformConnection,
+        remote_conversation_id: str,
+        conversation_title: str | None,
+        remote_message_id: str | None,
+        content: str,
+        occurred_at: datetime,
+        raw_payload: dict[str, Any] | None,
+    ) -> tuple[Message | None, ReplyJob | None]:
+        conversation = await self._upsert_conversation(
+            connection,
+            RemoteConversation(
+                remote_conversation_id=remote_conversation_id,
+                title=conversation_title or f"{connection.platform} conversation",
+                last_message_at=occurred_at,
+            ),
+        )
+        message = await self._store_remote_message(
+            conversation,
+            RemoteMessage(
+                remote_message_id=remote_message_id,
+                sender_type="platform_user",
+                role="user",
+                content=content,
+                occurred_at=occurred_at,
+                raw_payload=raw_payload,
+            ),
+        )
+        await self.session.commit()
+        if message is None:
+            return None, None
+
+        reply_job = await self.create_reply_job_for_message(message.id)
+        return message, reply_job
 
     async def create_reply_job_for_message(self, message_id: UUID) -> ReplyJob | None:
         message = await self.session.get(Message, message_id)

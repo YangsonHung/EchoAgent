@@ -74,4 +74,23 @@ describe("ConversationPanel", () => {
     expect(screen.getByText("这边还有体验装，正在为你确认库存。")).toBeVisible();
     expect(screen.getByPlaceholderText("自动模式下不可手动发送消息")).toBeDisabled();
   });
+
+  it("renders waiting chat shell when no conversation is available", async () => {
+    render(
+      <ConversationPanel
+        conversation={null}
+        emptyStateMode="manual"
+        isComposerDisabled
+        messages={[]}
+        onSubmitMessage={() => undefined}
+        streamDrafts={[]}
+        streamState="idle"
+      />
+    );
+
+    expect(screen.getByText("会话准备中")).toBeVisible();
+    expect(screen.getByText("系统正在等待第三方调用接口推送消息。")).toBeVisible();
+    expect(screen.getByText(/当前模式：/)).toBeVisible();
+    expect(screen.getByPlaceholderText("当前没有可回复的会话，正在等待首条消息...")).toBeDisabled();
+  });
 });

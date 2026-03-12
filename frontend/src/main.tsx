@@ -6,6 +6,7 @@ import { isMockServiceWorkerEnabled, setupApiClient } from './lib/api/config';
 import { AuthProvider } from './lib/auth';
 import { I18nProvider } from './lib/i18n';
 import { queryClient } from './lib/query-client';
+import { ThemeProvider } from './lib/theme';
 import { routeTree } from './routeTree.gen';
 import './index.css';
 
@@ -42,9 +43,11 @@ createRoot(rootElement).render(
   <StrictMode>
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <RouterProvider router={router} />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     </I18nProvider>
   </StrictMode>

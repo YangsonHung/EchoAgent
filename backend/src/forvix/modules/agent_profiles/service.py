@@ -59,12 +59,18 @@ class AgentProfileService:
             platform=platform,
             rpc_base_url="http://mock-platform.local",
             rpc_auth_type="bearer",
-            rpc_auth_secret_ref="mock-secret",
+            rpc_auth_secret_ref=self._default_rpc_auth_secret_ref(platform),
             sync_mode="incremental",
             is_active=True,
         )
         self.session.add(connection)
         await self.session.commit()
+
+    @staticmethod
+    def _default_rpc_auth_secret_ref(platform: str) -> str:
+        if platform == "wechat":
+            return "WECHAT_WEBHOOK_SECRET"
+        return "mock-secret"
 
     async def _validate_model_key(self, model_key: str) -> None:
         if model_key == self.settings.llm.default_model_key:

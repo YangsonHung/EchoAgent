@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, redirect, useLocation, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ConversationSidebar } from '@/components/workbench/conversation-sidebar';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import {
@@ -12,6 +12,8 @@ import {
   type ReplyMode,
 } from '@/lib/api/sdk';
 import { useAuth } from '@/lib/auth';
+import { getConversationsRefetchInterval } from '@/lib/conversation-polling';
+import { consumeFlashMessage, type FlashMessage } from '@/lib/flash';
 import { hasAccessToken } from '@/lib/session';
 
 export const Route = createFileRoute('/app')({
@@ -33,9 +35,12 @@ function AppLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isLoading, signOut, user } = useAuth();
+  const [flashMessage, setFlashMessage] = useState<FlashMessage | null>(null);
   const conversationsQuery = useQuery({
     queryKey: queryKeys.conversations,
     queryFn: listConversations,
+    refetchInterval: (query) => getConversationsRefetchInterval(query.state.data),
+    refetchIntervalInBackground: true,
   });
   const settingsQuery = useQuery({
     queryKey: queryKeys.agentSettings,
@@ -75,6 +80,29 @@ function AppLayout() {
     }
   }, [isLoading, navigate, user]);
 
+  useEffect(() => {
+    const nextMessage = consumeFlashMessage();
+    if (!nextMessage) {
+      return;
+    }
+
+    setFlashMessage(nextMessage);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!flashMessage) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setFlashMessage(null);
+    }, 3200);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [flashMessage]);
+
   async function handleSignOut() {
     await signOut();
     await navigate({ to: '/login', replace: true });
@@ -87,7 +115,7 @@ function AppLayout() {
   if (isLoading || !user) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <div className="rounded-full border bg-card px-4 py-2 text-sm text-muted-foreground">
+        <div className="rounded-full border border-border/70 bg-card/90 px-4 py-2 text-sm text-muted-foreground">
           正在载入工作台...
         </div>
       </main>
@@ -95,8 +123,8 @@ function AppLayout() {
   }
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(245,123,70,0.16),_transparent_30%),radial-gradient(circle_at_bottom_right,_rgba(47,128,108,0.12),_transparent_32%)] px-4 py-4 sm:px-6">
-      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-[1440px] gap-4 lg:grid-cols-[320px_1fr]">
+    <main className="min-h-screen px-3 py-3 sm:px-4 sm:py-4">
+      <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[1560px] gap-3 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4">
         <ConversationSidebar
           conversations={conversationsQuery.data ?? []}
           currentMode={getReplyMode(settingsQuery.data ?? { auto_reply_enabled: true })}
@@ -108,13 +136,20 @@ function AppLayout() {
           selectedConversationId={selectedConversationId}
           user={user}
         />
-        <section className="flex flex-col gap-4">
+        <section className="flex min-h-[64vh] flex-col overflow-hidden rounded-[1.3rem] border border-border/70 bg-card/82 backdrop-blur-sm">
+          {flashMessage ? (
+            <div className="mx-3 mt-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+              {flashMessage.text}
+            </div>
+          ) : null}
           {switchModeMutation.error ? (
-            <div className="rounded-[1.4rem] border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="mx-3 mt-3 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {getApiErrorMessage(switchModeMutation.error)}
             </div>
           ) : null}
-          <Outlet />
+          <div className="flex-1 overflow-hidden p-3 sm:p-4">
+            <Outlet />
+          </div>
         </section>
       </div>
     </main>

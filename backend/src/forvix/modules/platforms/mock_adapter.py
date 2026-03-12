@@ -12,17 +12,16 @@ from forvix.modules.platforms.types import (
 )
 
 _MOCK_CONVERSATIONS: dict[str, str] = {
-    "wechat": "微信成交线索",
     "douyin": "抖音潜在客户",
     "xiaohongshu": "小红书咨询用户",
 }
 
 _MOCK_USER_MESSAGES: list[str] = [
-    "你好，我在网上看到你们的产品，想了解一下",
-    "价格怎么样？有没有优惠活动？",
-    "能发一下详细的产品介绍吗？",
-    "我比较关注售后服务，你们怎么保障的？",
-    "好的，我考虑一下，有需要再联系你",
+    "明天去哪里玩",
+    "晚上吃了吗",
+    "中午的饭还在吗",
+    "周六有空吗",
+    "代码写完了吗",
 ]
 
 
@@ -31,6 +30,9 @@ class MockPlatformAdapter:
         self,
         connection: PlatformConnection,
     ) -> list[RemoteConversation]:
+        if connection.platform == "wechat":
+            # Wechat inbound messages are now delivered via webhook.
+            return []
         title = _MOCK_CONVERSATIONS.get(
             connection.platform, f"{connection.platform} demo conversation"
         )
@@ -49,6 +51,8 @@ class MockPlatformAdapter:
         sync_mode: str,
         cursor: str | None,
     ) -> FetchMessagesResult:
+        if connection.platform == "wechat":
+            return FetchMessagesResult(messages=[], next_cursor=cursor)
         counter = 0
         if cursor is not None:
             parts = cursor.rsplit(":", 1)
