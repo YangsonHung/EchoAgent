@@ -52,6 +52,8 @@ uv run celery -A forvix.modules.tasks.worker.celery_app beat -l info
 
 如果你要在本地真正跑自动回复，需要补上 `LLM__DEFAULT_API_KEY_REF` 指向的模型密钥。当前示例默认使用 `DEEPSEEK_API_KEY`，默认模型是 `deepseek-reasoner`。
 
+如果你要打通微信出站回复，还需要启动桥接服务（例如 `/Users/yangsonhung/Downloads/wxauto/echoagent_bridge.py`），并把 `WECHAT_RPC_BASE_URL` 指向该服务；默认发送端点是 `/messages/send`。
+
 ## 🐳 使用 Docker Compose 部署整套服务
 
 如果你希望把 API、Celery worker、Celery Beat、PostgreSQL 和 Redis
@@ -216,6 +218,9 @@ docs(readme): explain how to install hooks
 | `LLM__REQUEST_TIMEOUT_SECONDS` | 回复生成请求超时时间 |
 | `RPC__SYNC_INTERVAL_SECONDS` | worker / mock 使用的增量同步周期 |
 | `RPC__REQUEST_TIMEOUT_SECONDS` | 平台 RPC 请求超时时间 |
+| `WECHAT_WEBHOOK_SECRET` | 校验微信入站 webhook HMAC 签名的密钥 |
+| `WECHAT_RPC_BASE_URL` | 可选：覆盖微信出站回复所调用的桥接服务 base URL |
+| `WECHAT_RPC_SEND_PATH` | 可选：覆盖微信桥接服务发送端点路径（默认 `/messages/send`） |
 | `STREAM__REDIS_CHANNEL_PREFIX` | 会话流事件的 Redis pub/sub 前缀 |
 | `LOGGING__LEVEL` | 应用日志级别 |
 | `LOGGING__JSON_LOGS` | 是否输出 JSON 日志 |

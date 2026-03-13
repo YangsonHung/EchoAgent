@@ -71,6 +71,8 @@ and the user in `DATABASE__URL` has permissions to run Alembic migrations.
 
 To run automated replies locally, set the provider secret referenced by `LLM__DEFAULT_API_KEY_REF`. The default examples use `DEEPSEEK_API_KEY` and `deepseek-reasoner`.
 
+For WeChat outbound reply delivery, run a bridge service (for example `/Users/yangsonhung/Downloads/wxauto/echoagent_bridge.py`) and point `WECHAT_RPC_BASE_URL` to it. The bridge endpoint defaults to `/messages/send`.
+
 ## 🐳 Deploy Everything With Docker Compose
 
 Use `docker-compose.prod.yml` when you want to run the whole stack in containers:
@@ -236,6 +238,9 @@ docs(readme): explain how to install hooks
 | `LLM__REQUEST_TIMEOUT_SECONDS` | Timeout for reply generation requests |
 | `RPC__SYNC_INTERVAL_SECONDS` | Incremental sync cadence used by workers and mocks |
 | `RPC__REQUEST_TIMEOUT_SECONDS` | Timeout for platform RPC calls |
+| `WECHAT_WEBHOOK_SECRET` | HMAC secret used to verify inbound WeChat webhook signatures |
+| `WECHAT_RPC_BASE_URL` | Optional override for the WeChat bridge base URL used by outbound reply delivery |
+| `WECHAT_RPC_SEND_PATH` | Optional override for WeChat bridge send endpoint path (default `/messages/send`) |
 | `STREAM__REDIS_CHANNEL_PREFIX` | Redis pub/sub prefix for conversation stream events |
 | `LOGGING__LEVEL` | Application log level |
 | `LOGGING__JSON_LOGS` | Emit JSON logs when enabled |

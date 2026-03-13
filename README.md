@@ -169,6 +169,21 @@ DEEPSEEK_API_KEY=your-key
 
 默认配置里 `LLM__DEFAULT_API_KEY_REF=DEEPSEEK_API_KEY`，默认模型是 `deepseek-reasoner`。
 
+如果你要打通微信闭环（微信入站 + AI 回复回发），还需要补上：
+
+```bash
+WECHAT_WEBHOOK_SECRET=your-shared-secret
+WECHAT_RPC_BASE_URL=http://127.0.0.1:8765
+WECHAT_RPC_SEND_PATH=/messages/send
+```
+
+并在 `wxauto` 仓库启动桥接服务：
+
+```bash
+cd /Users/yangsonhung/Downloads/wxauto
+python echoagent_bridge.py
+```
+
 ### 本地启动排障
 
 - `docker compose up -d` 报 `5432 already in use`
@@ -228,7 +243,7 @@ DEEPSEEK_API_KEY=your-key
   - 会话列表、会话详情、消息列表、人工发送消息
 - `platforms`
   - 平台适配层抽象
-  - 当前已实现 mock adapter
+  - `wechat` 使用 HTTP bridge adapter；其他平台默认使用 mock adapter
 - `llm`
   - 模型网关抽象与 LiteLLM 默认实现
 - `reply_engine`

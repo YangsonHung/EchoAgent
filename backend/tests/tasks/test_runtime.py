@@ -128,9 +128,14 @@ async def test_send_reply_marks_job_and_message_sent(
     await register_and_login(client, email="send@example.com")
     result = await session.execute(select(User).where(User.email == "send@example.com"))
     user = result.scalar_one()
-    conversation = await create_conversation(session, user.id)
-    await create_agent_profile(session, user.id, auto_reply_enabled=True, active_platform="wechat")
-    await create_platform_connection(session, user.id, platform="wechat")
+    conversation = await create_conversation(session, user.id, platform="xiaohongshu")
+    await create_agent_profile(
+        session,
+        user.id,
+        auto_reply_enabled=True,
+        active_platform="xiaohongshu",
+    )
+    await create_platform_connection(session, user.id, platform="xiaohongshu")
     message = await create_message(session, conversation.id, content="Please help")
 
     runtime = AutomatedReplyRuntime(session)

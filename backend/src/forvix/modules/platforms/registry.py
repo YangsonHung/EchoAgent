@@ -4,11 +4,12 @@ from fastapi import HTTPException, status
 
 from forvix.modules.platforms.base import PlatformAdapter
 from forvix.modules.platforms.mock_adapter import MockPlatformAdapter
+from forvix.modules.platforms.wechat_adapter import WechatPlatformAdapter
 
 _REGISTRY: dict[str, PlatformAdapter] = {
     "douyin": MockPlatformAdapter(),
     "xiaohongshu": MockPlatformAdapter(),
-    "wechat": MockPlatformAdapter(),
+    "wechat": WechatPlatformAdapter(),
 }
 
 
